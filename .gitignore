@@ -14,6 +14,22 @@ __pycache__/
 venv/
 env/
 
+# Node (frontend)
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Model artefacts
+*.pkl
+*.joblib
+*.h5
+*.pt
+
 # Local databases
 *.db
 *.sqlite

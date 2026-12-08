@@ -16,3 +16,5 @@
 *.h5 binary
 *.pt binary
 *.onnx binary
+*.docx binary
+*.qrs binary
