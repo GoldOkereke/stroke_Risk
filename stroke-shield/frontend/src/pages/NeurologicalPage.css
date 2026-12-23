@@ -1,0 +1,296 @@
+/* NeurologicalPage.css — page-specific only; shared primitives live in globals.css */
+
+.neuro-page { display: flex; flex-direction: column; gap: 20px; }
+
+/* Baseline notice */
+.baseline-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  background: rgba(245, 166, 35, 0.08);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.baseline-notice > span { font-size: 22px; flex-shrink: 0; line-height: 1; }
+.baseline-notice strong { display: block; font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+.baseline-notice p      { margin: 0; font-size: 13px; color: var(--muted); }
+
+.inline-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: center;
+  padding: 8px 16px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+/* Two-column layout */
+.neuro-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.neuro-capture-col, .neuro-result-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (max-width: 900px) { .neuro-layout { grid-template-columns: 1fr; } }
+
+/* Feature bar rows */
+.feature-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.feature-row {
+  display: grid;
+  grid-template-columns: 140px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+}
+
+.feature-name {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feature-bar-track {
+  height: 7px;
+  background: rgba(0,0,0,0.07);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.feature-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.feature-pct { font-size: 12px; font-family: var(--font-mono); text-align: right; }
+.no-data     { font-size: 13px; color: var(--muted); text-align: center; padding: 12px 0; }
+
+/* Score summary chip */
+.score-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+.score-chip {
+  border: 2px solid;
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 110px;
+}
+.score-chip-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.score-chip-value { font-size: 22px; font-weight: 700; font-family: var(--font-display); }
+
+.warning-tag {
+  font-size: 12px;
+  color: #c87a00;
+  background: rgba(245, 166, 35, 0.1);
+  border: 1px solid rgba(245, 166, 35, 0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+/* Voice score cards */
+.voice-scores         { display: flex; flex-direction: column; gap: 12px; }
+.voice-score-card     { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+.voice-score-top      { display: flex; align-items: center; justify-content: space-between; }
+.voice-score-top strong { font-size: 14px; }
+.voice-score-num      { font-size: 18px; font-weight: 700; font-family: var(--font-display); }
+.voice-score-desc     { font-size: 11px; color: var(--muted); }
+
+/* Fusion result row */
+.neuro-fusion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+.neuro-fusion-label { font-size: 13px; color: var(--muted); }
+.neuro-fusion-score { font-size: 20px; font-weight: 700; font-family: var(--font-display); }
+
+/* Clinical context card */
+.clinical-context-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(15, 76, 92, 0.05);
+  border: 1px solid rgba(15, 76, 92, 0.15);
+  border-radius: 14px;
+  font-size: 13px;
+}
+.cc-icon {
+  font-size: 18px;
+  color: #0f4c5c;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.clinical-context-card strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.clinical-context-card p      { margin: 0; color: var(--muted); line-height: 1.6; }
+
+/* Interpretation banner */
+.interpretation-banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1.5px solid;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.interp-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.interpretation-banner strong { display: block; font-size: 14px; margin-bottom: 4px; }
+.interpretation-banner p      { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+/* Baseline captured hint */
+.baseline-captured-hint {
+  font-size: 13px;
+  color: var(--alert-normal);
+  font-weight: 600;
+  margin: 0;
+  padding: 8px 12px;
+  background: rgba(0, 200, 150, 0.1);
+  border-radius: 8px;
+}
+
+/* Next step nudge */
+.next-step-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Baseline modal overlay */
+.baseline-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.baseline-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.baseline-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.baseline-modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.baseline-modal-close {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  transition: background 0.15s, color 0.15s;
+}
+.baseline-modal-close:hover { background: rgba(0,0,0,0.06); color: var(--ink); }
+
+.baseline-modal-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+
+.sample-browser {
+  background: var(--surface-2, #f8f9fa);
+  border: 1px solid var(--border, #dee2e6);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.sample-browser h4 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sample-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted, #6c757d);
+  margin: 0 0 12px;
+}
+
+.sample-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sample-controls .styled-select {
+  flex: 1;
+  min-width: 180px;
+}

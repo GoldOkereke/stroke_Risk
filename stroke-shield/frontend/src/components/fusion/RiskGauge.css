@@ -1,0 +1,92 @@
+/* RiskGauge.css */
+
+.risk-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 16px;
+  box-shadow: var(--shadow);
+}
+
+.risk-gauge-svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  overflow: visible;
+}
+
+.risk-gauge-track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.06);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.risk-gauge-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.risk-gauge-needle {
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.risk-gauge-center {
+  fill: var(--ink);
+}
+
+/* Zone labels */
+.zone-label {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.normal-label   { fill: #00956e; }
+.advisory-label { fill: #9a6200; }
+.critical-label { fill: #b50025; }
+
+/* Value display */
+.risk-gauge-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.risk-gauge-number {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 0.4s;
+}
+
+.risk-gauge-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.risk-gauge-tier {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: color 0.4s;
+}
+
+/* Critical pulse animation */
+.risk-gauge.pulse {
+  animation: critical-flash 1.2s infinite;
+}

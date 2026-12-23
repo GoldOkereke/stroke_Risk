@@ -1,0 +1,157 @@
+/* Navbar.css */
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+
+/* Left: logo + title */
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.navbar-logo-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background 0.4s;
+}
+
+.navbar-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.navbar-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+}
+
+.navbar-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Centre: status pills */
+.navbar-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Risk pill states */
+.risk-pill.normal {
+  background: rgba(0, 200, 150, 0.08);
+  border-color: rgba(0, 200, 150, 0.3);
+  color: #00795a;
+}
+
+.risk-pill.advisory {
+  background: rgba(245, 166, 35, 0.1);
+  border-color: rgba(245, 166, 35, 0.35);
+  color: #9a6200;
+}
+
+.risk-pill.critical {
+  background: rgba(255, 59, 92, 0.1);
+  border-color: rgba(255, 59, 92, 0.35);
+  color: #b50025;
+  animation: critical-flash 1.5s infinite;
+}
+
+/* System pill */
+.sys-pill {
+  background: rgba(15, 76, 92, 0.06);
+  border-color: rgba(15, 76, 92, 0.15);
+  color: var(--ink);
+}
+
+.pill-dot.processing {
+  background: var(--alert-advisory);
+  animation: heartbeat 1s infinite;
+}
+
+.pill-dot.ready {
+  background: var(--alert-normal);
+}
+
+/* Demo pill */
+.demo-pill {
+  background: rgba(238, 108, 77, 0.1);
+  border-color: rgba(238, 108, 77, 0.3);
+  color: #9a3200;
+}
+
+/* Right: user */
+.navbar-right {
+  flex-shrink: 0;
+}
+
+.user-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  transition: border-color 0.18s, color 0.18s;
+}
+
+.user-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+
+  .navbar-subtitle {
+    display: none;
+  }
+
+  .navbar-divider {
+    display: none;
+  }
+}

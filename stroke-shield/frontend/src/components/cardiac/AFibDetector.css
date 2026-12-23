@@ -1,0 +1,92 @@
+.afib-detector {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  box-shadow: var(--shadow);
+}
+
+.afib-ring {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+}
+
+.afib-ring svg {
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+
+.ring-track {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.08);
+  stroke-width: 10;
+}
+
+.ring-progress {
+  fill: none;
+  stroke: var(--alert-advisory);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 251;
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.afib-value {
+  text-align: center;
+}
+
+.afib-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.afib-score {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.afib-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.metric {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 10px;
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.metric strong {
+  font-size: 16px;
+}
+
+.afib-history {
+  display: grid;
+  gap: 8px;
+}
+
+.history-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 60px;
+}
+
+.history-bars span {
+  width: 10px;
+  background: var(--alert-normal);
+  border-radius: 6px 6px 0 0;
+}

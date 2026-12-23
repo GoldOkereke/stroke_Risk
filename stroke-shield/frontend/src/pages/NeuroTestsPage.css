@@ -1,0 +1,118 @@
+/* NeuroTestsPage.css — page-specific only; shared primitives live in globals.css */
+
+.neuro-tests-page { display: flex; flex-direction: column; gap: 24px; }
+
+/* Clinical context strip */
+.neuro-tests-context {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.ntc-item {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: rgba(15, 76, 92, 0.05);
+  border: 1px solid rgba(15, 76, 92, 0.14);
+  border-radius: 14px;
+  font-size: 13px;
+}
+.ntc-icon { font-size: 20px; color: #0f4c5c; flex-shrink: 0; margin-top: 2px; }
+.ntc-item strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.ntc-item p      { margin: 0; color: var(--muted); line-height: 1.55; }
+
+/* Test cards grid */
+.tests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* Combined score card */
+.combined-card {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 700px) { .combined-card { grid-template-columns: 1fr; } }
+
+.combined-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-right: 1px solid var(--border);
+  padding-right: 24px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .combined-left {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding-right: 0;
+    padding-bottom: 16px;
+  }
+}
+
+.combined-score-wrap { display: flex; align-items: flex-end; gap: 4px; }
+.combined-score-num  { font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1; transition: color 0.4s; }
+.combined-score-unit { font-size: 18px; color: var(--muted); padding-bottom: 6px; }
+.combined-grade      { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; transition: color 0.4s; }
+.combined-label      { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 2px; }
+
+.combined-right { display: flex; flex-direction: column; gap: 16px; }
+
+/* Summary items */
+.combined-summary { display: flex; flex-direction: column; gap: 10px; }
+
+.summary-item { display: flex; align-items: center; gap: 10px; }
+
+.summary-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.06);
+  color: var(--muted);
+}
+.summary-item.done  .summary-icon { background: rgba(0,200,150,0.15); color: var(--alert-normal); }
+.summary-item.error .summary-icon { background: rgba(255,59,92,0.12); color: var(--alert-critical); }
+
+.summary-item > div { display: flex; flex-direction: column; gap: 1px; }
+.summary-item strong { font-size: 13px; font-weight: 600; color: var(--ink); }
+.summary-item span   { font-size: 12px; color: var(--muted); }
+
+/* Progress bar */
+.combined-progress-wrap  { display: flex; flex-direction: column; gap: 6px; }
+.combined-progress-label { font-size: 12px; color: var(--muted); }
+.combined-progress-track { height: 8px; background: rgba(0,0,0,0.07); border-radius: 999px; overflow: hidden; }
+.combined-progress-fill  { height: 100%; background: var(--alert-normal); border-radius: 999px; transition: width 0.5s ease; }
+
+/* Fusion section */
+.fusion-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: rgba(15, 76, 92, 0.04);
+  flex-wrap: wrap;
+}
+.fusion-submit-info { font-size: 13px; color: var(--muted); line-height: 1.4; }
+.fusion-submit-info strong { color: var(--ink); display: block; margin-bottom: 2px; }
+
+.sync-indicator { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }

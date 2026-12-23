@@ -68,13 +68,16 @@ class FaceAnalyzer:
         self._mediapipe_init_error: Optional[str] = None
 
         if mp is not None and hasattr(mp, "solutions"):  # pragma: no cover
-            self._mp_face_mesh = mp.solutions.face_mesh.FaceMesh(
-                static_image_mode=True,
-                max_num_faces=1,
-                refine_landmarks=True,
-                min_detection_confidence=0.5,
-                min_tracking_confidence=0.5,
-            )
+            try:
+                self._mp_face_mesh = mp.solutions.face_mesh.FaceMesh(
+                    static_image_mode=True,
+                    max_num_faces=1,
+                    refine_landmarks=True,
+                    min_detection_confidence=0.5,
+                    min_tracking_confidence=0.5,
+                )
+            except Exception as exc:  # pragma: no cover
+                self._mediapipe_init_error = f"FaceMesh init failed: {exc}"
         elif mp is not None and mp_python is not None and mp_vision is not None:  # pragma: no cover
             model_path = Path(__file__).resolve().parents[1] / "assets" / "face_landmarker.task"
             if model_path.exists():
@@ -285,6 +288,28 @@ class FaceAnalyzer:
         forehead = self._landmark_px(landmarks, FOREHEAD, width, height)
         upper_lip = self._landmark_px(landmarks, UPPER_LIP, width, height)
 
+        # Correct for head roll so asymmetry measurements are not affected by head tilt.
+        # Estimate roll from the eye line and rotate all points around the face centre.
+        eye_vec = eye_r - eye_l
+        roll_angle = float(np.arctan2(eye_vec[1], eye_vec[0]))  # radians
+        cos_a, sin_a = np.cos(-roll_angle), np.sin(-roll_angle)
+        rot = np.array([[cos_a, -sin_a], [sin_a, cos_a]])
+        centre = (eye_l + eye_r) / 2.0
+
+        def _rot(pt: np.ndarray) -> np.ndarray:
+            return rot @ (pt - centre) + centre
+
+        mouth_l = _rot(mouth_l)
+        mouth_r = _rot(mouth_r)
+        eye_l   = _rot(eye_l)
+        eye_r   = _rot(eye_r)
+        brow_l  = _rot(brow_l)
+        brow_r  = _rot(brow_r)
+        nose    = _rot(nose)
+        chin    = _rot(chin)
+        forehead = _rot(forehead)
+        upper_lip = _rot(upper_lip)
+
         # Face height is used as a scale reference so values are comparable across distances.
         face_height = float(np.linalg.norm(chin - forehead))
         if face_height <= 1e-6:
@@ -345,7 +370,6 @@ class FaceAnalyzer:
 
         anomaly_score = None
         if use_if and face_detected and features.scores:
-            # IsolationForest expects a numeric vector. We use the same order every time.
             vector = np.array(
                 [
                     features.scores.get("mouth_droop", 0.0),
@@ -359,12 +383,24 @@ class FaceAnalyzer:
             result = self._if.score(IFStream.FACIAL, vector)
             anomaly_score = float(result.score) if result is not None else None
 
+        # Extract raw landmark positions for the frontend overlay
+        landmarks = None
+        if face_detected:
+            try:
+                rgb = self._to_rgb(image)
+                raw_landmarks = self._detect_landmarks(rgb)
+                if raw_landmarks:
+                    landmarks = [{"x": float(lm.x), "y": float(lm.y)} for lm in raw_landmarks]
+            except Exception:
+                landmarks = None
+
         return FaceAnalysisResult(
             features=features,
             aggregated_score=float(aggregated_score),
             anomaly_score=anomaly_score,
             quality=float(quality.score),
             face_detected=bool(face_detected),
+            landmarks=landmarks,
         )
 
     def analyze_batch(self, images: list[Any], use_if: bool = True) -> FaceAnalysisResult:

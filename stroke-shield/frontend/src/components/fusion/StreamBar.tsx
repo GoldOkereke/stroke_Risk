@@ -3,7 +3,7 @@ import { memo } from "react";
 import "./StreamBar.css";
 
 type StreamBarProps = {
-  name: string;
+  name?: string;
   score: number;
   layout?: "stacked" | "inline";
 };
@@ -24,10 +24,12 @@ function StreamBar({ name, score, layout = "stacked" }: StreamBarProps) {
 
   return (
     <div className={`stream-bar ${layout}`}>
-      <div className="stream-bar-labels">
-        <span className="stream-name">{name}</span>
-        <span className="stream-score">{percent}%</span>
-      </div>
+      {name ? (
+        <div className="stream-bar-labels">
+          <span className="stream-name">{name}</span>
+          <span className="stream-score">{percent}%</span>
+        </div>
+      ) : null}
       <div className="stream-bar-track">
         <div className={fillClass} style={{ width: `${percent}%` }} />
       </div>

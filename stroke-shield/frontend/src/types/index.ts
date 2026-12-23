@@ -15,12 +15,38 @@ export interface CardiacResult {
   prediction: "AFIB" | "NORMAL";
   confidence: number;
   signalQuality: number;
+  /** Filtered signal samples returned by backend pipeline */
+  waveform?: number[];
+  /** Isolation Forest anomaly score (0–1) */
+  cardiacIfScore?: number;
 }
 
 export interface NeuroResult {
   faceScore: number;
   voiceScore: number;
   baselineProgress: number;
+}
+
+/** Streams payload from a demo stage */
+export interface DemoStreams {
+  cardiacCnn: number;
+  cardiacIf: number;
+  facial: number;
+  dysarthria: number;
+  parkinsons: number;
+  neuroTests: number;
+}
+
+/** Full stage payload returned by /api/demo/stage/{n} */
+export interface DemoStagePayload {
+  stage: number;
+  riskScore: number;
+  alertTier: AlertTier;
+  narrative: string;
+  detail: string;
+  streams: DemoStreams;
+  recommendation: string;
+  waveform: number[];
 }
 
 export interface DemoStage {
@@ -63,9 +89,18 @@ export interface FaceFeatures {
   scores: Record<string, number>;
 }
 
+/** Full result returned by /api/neurological/face/analyze */
 export interface FaceAnalysisResult {
-  features: FaceFeatures;
-  aggregatedScore: number;
+  face_detected: boolean;
+  quality: number;
+  features: { scores: Record<string, number> };
+  anomaly_score: number | null;
+  confidence: number | null;
+  overall_asymmetry?: number;
+  mouth_droop?: number;
+  eye_droop?: number;
+  brow_asymmetry?: number;
+  landmarks?: { x: number; y: number }[];
 }
 
 export interface DysarthriaFeatures {
@@ -81,9 +116,19 @@ export interface VoiceFeatures {
   parkinsons?: ParkinsonsFeatures;
 }
 
+/** Full result returned by /api/neurological/voice/analyze */
 export interface VoiceAnalysisResult {
   features: VoiceFeatures;
-  scores: Record<string, number>;
+  scores: {
+    dysarthria_score?: number;
+    parkinsons_score?: number;
+    overall_score?: number;
+    // legacy aliases
+    dysarthria?: number;
+    parkinsons?: number;
+    overall?: number;
+  };
+  overall_score?: number;
 }
 
 export interface AnomalyResult {

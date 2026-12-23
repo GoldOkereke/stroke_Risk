@@ -181,9 +181,11 @@ class IsolationForestService:
         - decision_function: higher => more normal (inlier), lower => more anomalous (outlier)
         - we want: higher => more anomalous
 
-        We use a smooth, monotonic mapping so the score is stable across streams.
+        Typical sklearn IF inlier raw scores are in [+0.02, +0.15]; outliers go negative.
+        Scale by 20 so that raw=+0.05 (normal) → ~15% anomaly, raw=0.0 (boundary) → 50%,
+        raw=-0.05 (anomalous) → ~73%, raw=-0.15 → ~95%.
         """
-        return float(1.0 / (1.0 + np.exp(raw)))
+        return float(1.0 / (1.0 + np.exp(raw * 20.0)))
 
     @staticmethod
     def _confidence_from_score(score01: float) -> float:
@@ -203,7 +205,11 @@ class IsolationForestService:
         if bundle is None:
             return None
 
-        x = bundle.scaler.transform(vec.reshape(1, -1))
+        try:
+            x = bundle.scaler.transform(vec.reshape(1, -1))
+        except ValueError:
+            # Stale model trained on different feature count — skip gracefully
+            return None
         raw = float(bundle.model.decision_function(x)[0])
         score01 = self._normalize_decision(raw)
 

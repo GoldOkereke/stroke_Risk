@@ -176,8 +176,9 @@ class VoiceAnalyzer:
         if len(flucts) < 2:
             return 0.0
 
-        # Slope in log-log space is the DFA alpha.
-        alpha = np.polyfit(np.log(sizes[: len(flucts)]), np.log(flucts), 1)[0]
+        log_sizes = np.log(sizes[: len(flucts)])
+        log_flucts = np.log(np.maximum(flucts, 1e-12))  # avoid log(0)
+        alpha = np.polyfit(log_sizes, log_flucts, 1)[0]
         return float(alpha)
 
     @staticmethod
@@ -235,13 +236,27 @@ class VoiceAnalyzer:
         if y.size == 0 or sr <= 0:
             return {k: 0.0 for k in self._parkinsons_feature_keys()}
 
-        # Fundamental frequency estimation (f0). Use pyin for robustness.
+        # Fundamental frequency estimation (f0). Use pyin, fall back to yin.
         f0, voiced_flag, _ = librosa.pyin(
             y,
             fmin=librosa.note_to_hz("C2"),
             fmax=librosa.note_to_hz("C7"),
         )
         voiced_f0 = f0[voiced_flag] if f0 is not None else np.array([])
+
+        # pyin sometimes finds no voiced frames (e.g. noisy mic); fall back to yin.
+        if voiced_f0.size == 0:
+            try:
+                f0_yin = librosa.yin(
+                    y,
+                    fmin=librosa.note_to_hz("C2"),
+                    fmax=librosa.note_to_hz("C7"),
+                )
+                f0_yin = f0_yin[(f0_yin > 60) & (f0_yin < 1000)]  # plausible voice range
+                voiced_f0 = f0_yin
+            except Exception:
+                voiced_f0 = np.array([])
+
         if voiced_f0.size == 0:
             pitch_mean = 0.0
             pitch_std = 0.0
@@ -310,6 +325,11 @@ class VoiceAnalyzer:
 
     def analyze(self, audio: np.ndarray, sr: int) -> VoiceAnalysisResult:
         """Analyze audio and return voice features + scores."""
+        # Cap to 10 seconds — matches typical TORGO training clip length;
+        # shorter caps cause feature distribution mismatch (tempo, MFCC stats differ)
+        max_samples = 10 * sr
+        if audio.size > max_samples:
+            audio = audio[:max_samples]
         dys = self.extract_dysarthria_features(audio, sr)
         pk = self.extract_parkinsons_features(audio, sr)
 

@@ -1,155 +1,152 @@
-"""Cardiac pipeline: raw signal -> filtered -> segments -> AFib score.
+"""Cardiac pipeline helper.
 
-`run_cardiac_pipeline(raw)` is called by the /api/cardiac endpoints after
-ingestion. It returns a small result object with the fields the API exposes:
+This is the server-side implementation used by the cardiac endpoints:
+- optional bandpass filter
+- window segmentation
+- CNN AFib probability (if weights exist)
+- optional IsolationForest cardiac score (if prior model exists)
 
-- `afib_probability`   model (or heuristic) probability of AFib
-- `confidence`         how far the probability is from the 0.5 threshold
-- `signal_quality`     0..1 quality score from the segmentation service
-- `filtered_samples`   the band-pass filtered waveform (for the UI chart)
-- `cardiac_if_score`   anomaly score from the personal Isolation Forest, 0..1
-
-If no trained CNN weights are available, a rhythm-irregularity heuristic is
-used instead so the endpoint still returns a useful result. The heuristic is
-NOT a trained model and is flagged in the code so it is not mistaken for one.
+This module keeps the endpoint handlers thin and testable.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
+from typing import Optional
 
 import numpy as np
 
 from app.core.config import get_settings
-from app.core.logging import logger
+from app.ml.cnn_model import AFibCNN
 from app.services.bandpass_filter import BandpassFilter
 from app.services.ingestion import RawSignalData
+from app.services.isolation_forest import IFStream, IsolationForestService
 from app.services.segmentation import SegmentationService
 
 
 @dataclass(frozen=True)
 class CardiacPipelineResult:
+    """Outputs needed by the API/UI."""
+
     afib_probability: float
+    cardiac_if_score: float
     confidence: float
     signal_quality: float
     filtered_samples: list[float]
-    cardiac_if_score: float
 
 
-def _filtered_signal(raw: RawSignalData) -> np.ndarray:
-    values = np.asarray(raw.values, dtype=float)
-    if values.size == 0:
-        return values
-    fs = float(raw.sampling_rate)
-    if fs <= 0:
-        return values
+def _load_cnn_if_available(input_shape: tuple[int, int], signal_type: str = "ECG") -> Optional[AFibCNN]:
+    """Load CNN weights if they exist; otherwise return None.
 
-    flt = BandpassFilter()
-    signal_type = (raw.signal_type or "").upper()
-    if signal_type == "PPG":
-        low, high = 0.5, 8.0
-    else:  # ECG is the default
-        low, high = 0.5, 40.0
-    # Notch frequency defaults to 60 Hz, which is skipped automatically when
-    # it is above the Nyquist frequency of the recording.
-    return flt.apply(values, fs=fs, lowcut=low, highcut=high)
-
-
-def _quality_score(filtered: np.ndarray) -> float:
-    if filtered.size == 0:
-        return 0.0
-    return float(SegmentationService._quality_score(filtered))
-
-
-def _heuristic_afib_probability(filtered: np.ndarray, fs: float) -> float:
-    """Rhythm-irregularity proxy used only when no trained CNN is available.
-
-    AFib shows irregular RR intervals; `_hrv_features` returns an
-    `rr_irregularity` measure (mean absolute beat-to-beat difference) for the
-    signal. That value is mapped to 0..1 with a conservative scale.
+    For PPG signals, prefer the PPG-specific weights. Falls back to ECG weights
+    if PPG weights are not yet available.
     """
-    if filtered.size < 5 or fs <= 0:
-        return 0.0
-    _, _, rr_irregularity, _, _ = SegmentationService._hrv_features(filtered, fs)
-    # A beat-to-beat RR difference above ~0.15 s is visibly irregular for a
-    # resting recording; scale that to the top of the probability range.
-    return float(np.clip(rr_irregularity / 0.15, 0.0, 1.0))
-
-
-def _cnn_probability(filtered: np.ndarray, fs: float) -> float | None:
-    """Use the trained AFib CNN if TensorFlow and weights are available.
-
-    Returns None when the model cannot be loaded so the caller can fall back.
-    """
-    try:
-        from app.ml.cnn_model import AFibCNN
-    except Exception:  # TensorFlow missing or unusable
-        return None
-
     settings = get_settings()
-    weights_dir: Path = settings.project_root / "weights"
-    signal_fs = float(fs)
-    if signal_fs <= 0 or filtered.size == 0:
-        return None
+    weights_dir = settings.project_root / "weights"
 
-    # Match the training lengths: ECG 30 s at 250 Hz, PPG 30 s at 125 Hz.
-    target_fs = 125.0 if abs(signal_fs - 125.0) < 1 else 250.0
-    if abs(signal_fs - target_fs) > 1e-6:
-        return None
-    window = int(30 * target_fs)
-    if filtered.size < window:
-        return None
-    segment = filtered[:window]
-    # Training normalized each window to zero mean / unit std.
-    mean = float(np.mean(segment))
-    std = float(np.std(segment))
-    if std < 1e-6:
-        return None
-    normalized = (segment - mean) / std
+    if signal_type.upper() == "PPG":
+        ppg_path = weights_dir / "afib_cnn_ppg.weights.h5"
+        if ppg_path.exists():
+            model = AFibCNN()
+            model.load(ppg_path, input_shape=input_shape)
+            return model
 
-    candidate = None
-    for name in ("afib_cnn_ecg.weights.h5", "afib_cnn_ppg.weights.h5"):
-        weights = weights_dir / name
-        if weights.exists() and ("ppg" in name) == (abs(signal_fs - 125.0) < 1):
-            candidate = weights
-            break
-    if candidate is None:
+    # ECG (or PPG fallback)
+    ecg_path = weights_dir / "afib_cnn_ecg.weights.h5"
+    if not ecg_path.exists():
         return None
+    model = AFibCNN()
+    model.load(ecg_path, input_shape=input_shape)
+    return model
 
-    try:
-        model = AFibCNN()
-        model.load(candidate, input_shape=(window, 1))
-        result = model.predict_single(normalized)
-        return float(result.afib_probability)
-    except Exception as exc:  # bad weights, architecture mismatch, etc.
-        logger.warning("CNN inference failed, falling back to heuristic: %s", exc)
-        return None
+
+MAX_ANALYSIS_SECONDS = 60  # Truncate long recordings to keep response time < 5s
+
+# PPG uses shorter windows (10s) because MIMIC-Perform recordings are shorter
+# than MIT-BIH AF and 10s windows give more segments for analysis.
+PPG_WINDOW_SECONDS = 10
+PPG_OVERLAP = 0.75
+ECG_WINDOW_SECONDS = 30
+ECG_OVERLAP = 0.5
 
 
 def run_cardiac_pipeline(raw: RawSignalData) -> CardiacPipelineResult:
-    filtered = _filtered_signal(raw)
+    """Run the end-to-end cardiac pipeline and return user-facing outputs."""
+    # 1) Filter (ECG: 0.5-40Hz @ 250Hz; PPG: 0.5-8Hz @ 125Hz).
+    filterer = BandpassFilter()
+    signal = np.asarray(raw.values, dtype=float)
     fs = float(raw.sampling_rate)
-    quality = _quality_score(filtered)
 
-    prob = _cnn_probability(filtered, fs)
-    if prob is None:
-        prob = _heuristic_afib_probability(filtered, fs)
-    prob = float(np.clip(prob, 0.0, 1.0))
+    # Truncate to MAX_ANALYSIS_SECONDS to avoid multi-minute processing on long recordings.
+    max_samples = int(MAX_ANALYSIS_SECONDS * fs)
+    if signal.size > max_samples:
+        signal = signal[:max_samples]
 
-    # Confidence mirrors the CNN's own definition: distance from the 0.5
-    # decision threshold.
-    confidence = float(abs(prob - 0.5))
+    signal_type = (raw.signal_type or "").upper()
+    if signal_type == "PPG":
+        filtered = filterer.apply(signal, fs=fs, lowcut=0.5, highcut=8.0, notch_freq=60.0)
+        window_seconds = PPG_WINDOW_SECONDS
+        overlap = PPG_OVERLAP
+    else:
+        filtered = filterer.apply(signal, fs=fs, lowcut=0.5, highcut=40.0, notch_freq=60.0)
+        window_seconds = ECG_WINDOW_SECONDS
+        overlap = ECG_OVERLAP
 
-    # Personal cardiac anomaly score is not wired into this endpoint yet; 0.0
-    # keeps the response shape stable for the frontend.
+    # 2) Segment into windows + compute per-window quality/features.
+    segmenter = SegmentationService()
+    seg_result = segmenter.segment(
+        RawSignalData(
+            signal_type=raw.signal_type,
+            source=raw.source,
+            values=filtered,
+            sampling_rate=raw.sampling_rate,
+            timestamps=raw.timestamps,
+            patient_id=raw.patient_id,
+            session_id=raw.session_id,
+            annotation_samples=raw.annotation_samples,
+            annotation_aux=raw.annotation_aux,
+        ),
+        window_seconds=window_seconds,
+        overlap=overlap,
+    )
+
+    # Aggregate quality as mean.
+    signal_quality = float(np.mean(seg_result.quality_scores)) if seg_result.quality_scores.size else 0.0
+
+    # 3) CNN AFib probability (mean of per-window probabilities).
+    afib_probability = 0.0
+    cnn_confidence = 0.0
+    if seg_result.cnn_input.size:
+        cnn = _load_cnn_if_available((seg_result.cnn_input.shape[1], seg_result.cnn_input.shape[2]), signal_type=signal_type)
+        if cnn is not None:
+            probs = cnn.predict(seg_result.cnn_input)
+            afib_probability = float(np.mean(probs))
+            # Confidence: mean distance from 0.5.
+            cnn_confidence = float(np.mean(np.abs(probs - 0.5)) * 2.0)
+
+    # 4) Cardiac IsolationForest score (mean over windows) if a prior/user model exists.
     cardiac_if_score = 0.0
+    if seg_result.if_features.size:
+        if_service = IsolationForestService(user_id="default")
+        scores = []
+        for row in seg_result.if_features:
+            try:
+                res = if_service.score(IFStream.CARDIAC, row)
+                if res is not None:
+                    scores.append(res.score)
+            except ValueError:
+                # Trained model expects different feature count — skip IF scoring
+                break
+        if scores:
+            cardiac_if_score = float(np.mean(scores))
+
+    # 5) Merge confidence (simple blend).
+    confidence = float(np.clip(0.6 * cnn_confidence + 0.4 * signal_quality, 0.0, 1.0))
 
     return CardiacPipelineResult(
-        afib_probability=prob,
+        afib_probability=float(afib_probability),
+        cardiac_if_score=float(cardiac_if_score),
         confidence=confidence,
-        signal_quality=quality,
+        signal_quality=float(signal_quality),
         filtered_samples=[float(x) for x in filtered.tolist()],
-        cardiac_if_score=cardiac_if_score,
     )

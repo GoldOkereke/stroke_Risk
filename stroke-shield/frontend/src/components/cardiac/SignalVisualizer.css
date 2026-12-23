@@ -1,0 +1,74 @@
+.signal-visualizer {
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.signal-controls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.signal-controls label {
+  display: grid;
+  gap: 6px;
+}
+
+.signal-controls input[type="range"] {
+  width: 100%;
+}
+
+.signal-controls .toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signal-chart {
+  position: relative;
+  background: linear-gradient(
+      to right,
+      rgba(15, 76, 92, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(to bottom, rgba(15, 76, 92, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-radius: 14px;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.signal-empty {
+  height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  text-align: center;
+}
+.signal-empty-icon { font-size: 26px; opacity: 0.35; }
+.signal-empty p    { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.signal-empty span { font-size: 12px; }
+
+.scan-line {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(255, 59, 92, 0),
+    rgba(255, 59, 92, 0.35),
+    rgba(255, 59, 92, 0)
+  );
+  animation: scan-line 2.8s linear infinite;
+}

@@ -69,6 +69,8 @@ class Settings(BaseSettings):
     afdb_dir: Path | None = Field(default=None, alias="AFDB_DIR")
     afdb_records_file: Path | None = Field(default=None, alias="AFDB_RECORDS_FILE")
     parkinsons_csv: Path | None = Field(default=None, alias="PARKINSONS_CSV")
+    neuro_face_samples_dir: Path | None = Field(default=None, alias="NEURO_FACE_SAMPLES_DIR")
+    neuro_voice_samples_dir: Path | None = Field(default=None, alias="NEURO_VOICE_SAMPLES_DIR")
 
     @staticmethod
     def _split_cors(value: str | None) -> list[str]:
@@ -76,7 +78,7 @@ class Settings(BaseSettings):
             return []
         return [item.strip() for item in value.split(",") if item.strip()]
 
-    @field_validator(
+    @field_validator(  
         "project_root",
         "datasets_root",
         "upload_dir",
@@ -84,6 +86,8 @@ class Settings(BaseSettings):
         "afdb_dir",
         "afdb_records_file",
         "parkinsons_csv",
+        "neuro_face_samples_dir",
+        "neuro_voice_samples_dir",
         mode="before",
     )
     @classmethod
@@ -152,6 +156,20 @@ class Settings(BaseSettings):
         base_value = value or Path("speech/uci_parkinsons/parkinsons.csv")
         return cls._resolve_from_base(base_value, datasets_root)
 
+    @field_validator("neuro_face_samples_dir", mode="after")
+    @classmethod
+    def default_neuro_face_samples_dir(cls, value: Path | None, info) -> Path:
+        datasets_root = info.data["datasets_root"]
+        base_value = value or Path("neurological/face_samples")
+        return cls._resolve_from_base(base_value, datasets_root)
+
+    @field_validator("neuro_voice_samples_dir", mode="after")
+    @classmethod
+    def default_neuro_voice_samples_dir(cls, value: Path | None, info) -> Path:
+        datasets_root = info.data["datasets_root"]
+        base_value = value or Path("neurological/voice_samples")
+        return cls._resolve_from_base(base_value, datasets_root)
+
     @staticmethod
     def _resolve_from_project_root(path_value: Path, project_root: Path) -> Path:
         if path_value.is_absolute():
@@ -170,7 +188,16 @@ class Settings(BaseSettings):
             return self._split_cors(self.backend_cors_origins)
         if self.cors_origins:
             return self._split_cors(self.cors_origins)
-        return ["http://localhost:3000", "http://localhost:5173"]
+        # Development defaults: Vite (:5173), CRA (:3000), and common alt ports.
+        # Override in production via BACKEND_CORS_ORIGINS env var, e.g.:
+        #   BACKEND_CORS_ORIGINS=https://yourdomain.com
+        return [
+            "http://localhost:3000",
+            "http://localhost:5173",
+            "http://localhost:4173",  # Vite preview
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:3000",
+        ]
 
 
 @lru_cache

@@ -1,0 +1,97 @@
+.ppg-uploader {
+  display: grid;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.file-button input {
+  display: none;
+}
+
+.error-text {
+  color: var(--alert-critical);
+  font-size: 13px;
+}
+
+.preview {
+  display: grid;
+  gap: 8px;
+}
+
+.preview h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.preview-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 80px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.preview-chart span {
+  width: 3px;
+  background: var(--alert-normal);
+  border-radius: 4px 4px 0 0;
+}
+
+.upload-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.upload-actions button {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upload-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.progress {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--alert-advisory);
+}

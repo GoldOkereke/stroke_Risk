@@ -1,0 +1,51 @@
+.alert-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.6);
+  display: grid;
+  place-items: center;
+  z-index: 1000;
+}
+
+.alert-modal {
+  width: min(520px, 92vw);
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 12px;
+}
+
+.alert-modal h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+
+.alert-guidance {
+  background: rgba(255, 59, 92, 0.1);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.alert-guidance p {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.alert-guidance ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.alert-ack {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: var(--alert-critical);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}

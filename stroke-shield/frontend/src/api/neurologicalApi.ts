@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../utils/constants";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 120000, // 120 s — voice inference (pyin) can be slow
 });
 
 export const analyzeFace = async (imageFile: File): Promise<any> => {
@@ -88,5 +89,35 @@ export const runSpeechTest = async (
 
 export const getBaselineStatus = async (): Promise<any> => {
   const response = await api.get("/api/neurological/baseline/status");
+  return response.data;
+};
+
+export const getFaceSamples = async (): Promise<{ id: string; label: string }[]> => {
+  const response = await api.get("/api/neurological/samples/face");
+  return response.data;
+};
+
+export const analyzeFaceSample = async (filename: string): Promise<any> => {
+  const response = await api.post(`/api/neurological/samples/face/${filename}/analyze`);
+  return response.data;
+};
+
+export const getVoiceSamples = async (): Promise<{ id: string; label: string }[]> => {
+  const response = await api.get("/api/neurological/samples/voice");
+  return response.data;
+};
+
+export const analyzeVoiceSample = async (filename: string): Promise<any> => {
+  const response = await api.post(`/api/neurological/samples/voice/${filename}/analyze`);
+  return response.data;
+};
+
+export const getVideoSamples = async (): Promise<{ id: string; label: string }[]> => {
+  const response = await api.get("/api/neurological/samples/video");
+  return response.data;
+};
+
+export const analyzeVideoSample = async (filename: string): Promise<any> => {
+  const response = await api.post(`/api/neurological/samples/video/${filename}/analyze`);
   return response.data;
 };

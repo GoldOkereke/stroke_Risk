@@ -104,6 +104,10 @@ class FaceAnalysisResult(BaseModel):
         None,
         description="Whether a face was detected in the image.",
     )
+    landmarks: Optional[list[dict[str, float]]] = Field(
+        None,
+        description="Normalised landmark positions [{x, y}, ...] from MediaPipe Face Mesh.",
+    )
 
 
 class DysarthriaFeatures(BaseModel):

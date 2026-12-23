@@ -5,6 +5,7 @@ import { API_BASE_URL } from "../utils/constants";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+  timeout: 60000, // 60 s — MIT-BIH records can be slow to process
 });
 
 export const getRecords = async (): Promise<string[]> => {

@@ -5,11 +5,15 @@ import "./FaceTest.css";
 
 type FaceTestProps = {
   baselineTarget?: number;
+  showBaselineProgress?: boolean;
   onCapture?: (imageFile: File) => void;
 };
 
-export default function FaceTest({ baselineTarget = 3, onCapture }: FaceTestProps) {
+
+
+export default function FaceTest({ baselineTarget = 3, showBaselineProgress = false, onCapture }: FaceTestProps) {
   const webcamRef = useRef<Webcam | null>(null);
+  const uploadRef = useRef<HTMLInputElement | null>(null);
   const [captures, setCaptures] = useState<string[]>([]);
   const [feedback, setFeedback] = useState("Align your face inside the outline.");
 
@@ -30,6 +34,16 @@ export default function FaceTest({ baselineTarget = 3, onCapture }: FaceTestProp
   const baselineProgress = useMemo(() => {
     return Math.min(1, captures.length / baselineTarget);
   }, [captures.length, baselineTarget]);
+
+  const handleUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    setCaptures((prev) => [...prev, url]);
+    setFeedback(`Uploaded: ${file.name}`);
+    onCapture?.(file);
+    e.target.value = "";
+  }, [onCapture]);
 
   const handleCapture = useCallback(() => {
     const imageSrc = webcamRef.current?.getScreenshot();
@@ -59,18 +73,30 @@ export default function FaceTest({ baselineTarget = 3, onCapture }: FaceTestProp
       </div>
 
       <div className="face-actions">
-        <button type="button" onClick={handleCapture}>
-          Capture
+        <button type="button" className="primary-btn" onClick={handleCapture}>
+          Capture Photo
         </button>
-        <div className="face-progress">
-          <span>Baseline progress</span>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${baselineProgress * 100}%` }} />
+        <button type="button" className="outline-btn" onClick={() => uploadRef.current?.click()}>
+          Upload Image
+        </button>
+        <input
+          ref={uploadRef}
+          type="file"
+          accept="image/*"
+          style={{ display: "none" }}
+          onChange={handleUpload}
+        />
+        {showBaselineProgress && (
+          <div className="face-progress">
+            <span>Baseline progress</span>
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: `${baselineProgress * 100}%` }} />
+            </div>
+            <small>
+              {captures.length}/{baselineTarget}
+            </small>
           </div>
-          <small>
-            {captures.length}/{baselineTarget}
-          </small>
-        </div>
+        )}
       </div>
 
       {captures.length > 0 ? (

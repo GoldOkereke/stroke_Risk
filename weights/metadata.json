@@ -1,0 +1,9 @@
+{
+  "created_at_utc": "2026-05-04T02:44:00.002803+00:00",
+  "type": "dummy_weights_for_testing",
+  "paths": {
+    "cnn_ecg_weights": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\weights\\afib_cnn_ecg.weights.h5",
+    "cnn_ppg_weights": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\weights\\afib_cnn_ppg.weights.h5",
+    "if_dir": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\weights\\isolation_forest"
+  }
+}

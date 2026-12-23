@@ -1,0 +1,80 @@
+/* App.css */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: transparent;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* prevent overflow blowout */
+}
+
+.route-wrapper {
+  flex: 1;
+  padding: 24px;
+  min-width: 0;
+}
+
+/* Disclaimer footer */
+.app-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.footer-sep {
+  color: var(--border);
+}
+
+/* Shared page helpers */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  font-family: var(--font-display);
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .route-wrapper {
+    padding: 16px;
+  }
+
+  .app-footer {
+    padding: 10px 16px;
+  }
+}

@@ -1,0 +1,52 @@
+.stream-bar {
+  display: grid;
+  gap: 8px;
+}
+
+.stream-bar.inline {
+  grid-template-columns: minmax(120px, 160px) 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.stream-bar-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stream-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stream-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.stream-bar-track {
+  height: 10px;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.bar-fill.normal {
+  background: var(--alert-normal);
+}
+
+.bar-fill.advisory {
+  background: var(--alert-advisory);
+}
+
+.bar-fill.critical {
+  background: var(--alert-critical);
+}

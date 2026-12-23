@@ -1,0 +1,48 @@
+.tap-test {
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.tap-area {
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+}
+
+.tap-area.active {
+  background: rgba(0, 200, 150, 0.2);
+}
+
+.tap-test button {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tap-metrics {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.tap-metrics div {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 10px;
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Alert, Snackbar } from "@mui/material";
+import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 
 import { addFaceBaseline, addVoiceBaseline } from "../../api/neurologicalApi";
@@ -23,10 +22,16 @@ export default function BaselineSetup({ onComplete, faceSample, voiceSample }: B
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
 
   const isFinalStep = currentStep === steps.length - 1;
+
+  // Auto-dismiss toast after 5 s
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 5000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const handleNext = () => {
     setError(null);
@@ -36,51 +41,43 @@ export default function BaselineSetup({ onComplete, faceSample, voiceSample }: B
 
   const handleCreateBaseline = async () => {
     if (!faceSample) {
-      const message = "Capture at least one face sample before creating the baseline.";
-      setError(message);
-      setToastMessage(message);
-      setToastOpen(true);
+      const msg = "Capture at least one face photo before creating the baseline.";
+      setError(msg);
+      setToast(msg);
       return;
     }
 
     try {
       setIsSubmitting(true);
       setError(null);
-      setStatus(voiceSample ? "Creating face and voice baseline..." : "Creating face baseline...");
+      setStatus(voiceSample ? "Creating face and voice baseline…" : "Creating face baseline…");
 
       const requests = [addFaceBaseline(faceSample)];
-
-      if (voiceSample) {
-        requests.push(addVoiceBaseline(voiceSample));
-      }
-
+      if (voiceSample) requests.push(addVoiceBaseline(voiceSample));
       await Promise.all(requests);
 
       setStatus("Baseline created successfully.");
       onComplete?.();
     } catch (submissionError) {
-      let message = "Unable to create the baseline. Please try again.";
+      let msg = "Unable to create the baseline. Please try again.";
       if (isAxiosError(submissionError)) {
-        const statusCode = submissionError.response?.status;
-        const apiDetail = submissionError.response?.data?.detail;
-        if (statusCode === 400) {
-          message =
-            typeof apiDetail === "string" && apiDetail.trim().length > 0
-              ? apiDetail
-              : "No face detected. Please capture a clear front-facing image.";
-        } else if (typeof apiDetail === "string" && apiDetail.trim().length > 0) {
-          message = apiDetail;
+        const code = submissionError.response?.status;
+        const detail = submissionError.response?.data?.detail;
+        if (code === 400) {
+          msg = typeof detail === "string" && detail.trim()
+            ? detail
+            : "No face detected. Please capture a clear front-facing image.";
+        } else if (typeof detail === "string" && detail.trim()) {
+          msg = detail;
         } else if (submissionError.message) {
-          message = submissionError.message;
+          msg = submissionError.message;
         }
       } else if (submissionError instanceof Error) {
-        message = submissionError.message;
+        msg = submissionError.message;
       }
-
-      setError(message);
+      setError(msg);
       setStatus(null);
-      setToastMessage(message);
-      setToastOpen(true);
+      setToast(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -89,22 +86,25 @@ export default function BaselineSetup({ onComplete, faceSample, voiceSample }: B
   return (
     <section className="baseline-setup">
       <header>
-        <h3>Baseline Setup</h3>
-        <p>
-          Step {currentStep + 1} of {steps.length}
+        <p className="baseline-step-indicator">
+          Step {currentStep + 1} of {steps.length}: {steps[currentStep]}
         </p>
       </header>
 
       <div className="baseline-step">
-        <p>{steps[currentStep]}</p>
         <div className="baseline-actions">
           {!isFinalStep ? (
-            <button type="button" className="secondary" onClick={handleNext}>
-              Next Step
+            <button type="button" className="outline-btn" onClick={handleNext}>
+              Next Step →
             </button>
           ) : (
-            <button type="button" onClick={handleCreateBaseline} disabled={isSubmitting}>
-              {isSubmitting ? "Creating..." : "Create Baseline"}
+            <button
+              type="button"
+              className="primary-btn"
+              onClick={handleCreateBaseline}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating…" : "Create Baseline"}
             </button>
           )}
         </div>
@@ -113,33 +113,28 @@ export default function BaselineSetup({ onComplete, faceSample, voiceSample }: B
       <div className="baseline-progress">
         <div>
           <span>Face sample</span>
-          <strong>{faceSample ? "Captured" : "Missing"}</strong>
+          <strong>{faceSample ? "✓ Captured" : "Missing"}</strong>
         </div>
         <div>
           <span>Voice sample</span>
-          <strong>{voiceSample ? "Captured" : "Optional"}</strong>
+          <strong>{voiceSample ? "✓ Captured" : "Optional"}</strong>
         </div>
         <div>
-          <span>Current step</span>
-          <strong>
-            {currentStep + 1}/{steps.length}
-          </strong>
+          <span>Progress</span>
+          <strong>{currentStep + 1}/{steps.length}</strong>
         </div>
       </div>
 
-      {status ? <div className="baseline-status">{status}</div> : null}
-      {error ? <div className="baseline-error">{error}</div> : null}
+      {status && <div className="baseline-status">{status}</div>}
+      {error  && <div className="baseline-error">{error}</div>}
 
-      <Snackbar
-        open={toastOpen}
-        autoHideDuration={5000}
-        onClose={() => setToastOpen(false)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <Alert onClose={() => setToastOpen(false)} severity="error" variant="filled" sx={{ width: "100%" }}>
-          {toastMessage}
-        </Alert>
-      </Snackbar>
+      {/* Lightweight inline toast — no MUI required */}
+      {toast && (
+        <div className="baseline-toast" role="alert">
+          <span>{toast}</span>
+          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss">✕</button>
+        </div>
+      )}
     </section>
   );
 }

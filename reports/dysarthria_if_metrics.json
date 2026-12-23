@@ -1,0 +1,5 @@
+{
+  "roc_auc": 0.6619021483779708,
+  "total_samples": 17633,
+  "control_samples": 11456
+}

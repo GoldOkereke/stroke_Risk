@@ -1,0 +1,56 @@
+.reaction-test {
+  display: grid;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.reaction-area {
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  display: grid;
+  gap: 8px;
+}
+
+.reaction-area.waiting {
+  background: rgba(245, 166, 35, 0.2);
+}
+
+.reaction-area.ready {
+  background: rgba(0, 200, 150, 0.25);
+}
+
+.reaction-area.done {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.reaction-test button {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reaction-metrics {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.reaction-metrics div {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 10px;
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}

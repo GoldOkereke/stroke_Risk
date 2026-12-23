@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 
 import { uploadPPG } from "../../api/signalApi";
+import type { CardiacResult } from "../../types";
 import "./PPGUploader.css";
 
 type ParsedSignal = {
@@ -11,7 +12,7 @@ type ParsedSignal = {
 
 type PPGUploaderProps = {
   onParsed?: (signal: ParsedSignal) => void;
-  onUploaded?: () => void;
+  onUploaded?: (result: CardiacResult) => void;
 };
 
 const REQUIRED_HEADERS = ["value", "sample_rate"];
@@ -94,9 +95,9 @@ export default function PPGUploader({ onParsed, onUploaded }: PPGUploaderProps) 
     setProgress(10);
 
     try {
-      await uploadPPG(file);
+      const result = await uploadPPG(file);
       setProgress(100);
-      onUploaded?.();
+      onUploaded?.(result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {

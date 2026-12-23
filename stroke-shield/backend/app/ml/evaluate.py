@@ -39,7 +39,8 @@ def _collect_cardiac_test_set() -> tuple[np.ndarray, np.ndarray]:
     ingestion = IngestionService()
     segmenter = SegmentationService()
 
-    record_ids = ["04015", "04043", "04048", "04126"]
+    # Held-out test records — never seen during training
+    record_ids = ["08378", "08405", "08434", "08455"]
     segments: list[np.ndarray] = []
     labels: list[int] = []
 
@@ -424,8 +425,108 @@ def evaluate() -> list[EvaluationResult]:
     return results
 
 
+def plot_results(reports_dir: Path) -> None:
+    import matplotlib.pyplot as plt
+    from sklearn.metrics import ConfusionMatrixDisplay
+
+    # Confusion matrix — cardiac CNN
+    conf_path = reports_dir / "cardiac_confusion.json"
+    if conf_path.exists():
+        cm = np.array(json.loads(conf_path.read_text()))
+        fig, ax = plt.subplots(figsize=(6, 5))
+        disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=["Normal", "AFib"])
+        disp.plot(ax=ax, colorbar=False, cmap="Blues")
+        ax.set_title("Confusion matrix — AFib CNN (PPG model)", fontweight="bold", fontsize=12)
+        plt.tight_layout()
+        plt.savefig(reports_dir / "figure_4_14_confusion_matrix.png", dpi=200, bbox_inches="tight")
+        plt.close()
+        print("Saved: figure_4_14_confusion_matrix.png")
+
+    # ROC curve — cardiac CNN
+    roc_path = reports_dir / "cardiac_roc.json"
+    if roc_path.exists():
+        roc = json.loads(roc_path.read_text())
+        fpr = np.array(roc["fpr"])
+        tpr = np.array(roc["tpr"])
+        roc_auc = auc(fpr, tpr)
+
+        fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+        # Left: full ROC
+        axes[0].plot(fpr, tpr, color="#185FA5", linewidth=2, label=f"CNN model (AUC = {roc_auc:.3f})")
+        axes[0].plot([0, 1], [0, 1], color="gray", linewidth=1, linestyle=":", label="Random classifier")
+        axes[0].set_xlabel("False positive rate")
+        axes[0].set_ylabel("True positive rate")
+        axes[0].set_title("ROC curve — AFib CNN (full)", fontweight="bold", fontsize=11)
+        axes[0].legend()
+        axes[0].grid(True, alpha=0.3)
+
+        # Right: zoomed to [0, 0.3] × [0.7, 1.0] to show the elbow
+        axes[1].plot(fpr, tpr, color="#185FA5", linewidth=2, label=f"CNN model (AUC = {roc_auc:.3f})")
+        axes[1].plot([0, 1], [0, 1], color="gray", linewidth=1, linestyle=":", label="Random classifier")
+        axes[1].set_xlim(0, 0.3)
+        axes[1].set_ylim(0.7, 1.0)
+        axes[1].set_xlabel("False positive rate")
+        axes[1].set_ylabel("True positive rate")
+        axes[1].set_title("ROC curve — zoomed (high-sensitivity region)", fontweight="bold", fontsize=11)
+        axes[1].legend()
+        axes[1].grid(True, alpha=0.3)
+
+        plt.tight_layout()
+        plt.savefig(reports_dir / "figure_4_13_roc_curve.png", dpi=200, bbox_inches="tight")
+        plt.close()
+        print("Saved: figure_4_13_roc_curve.png")
+
+    # ROC curve — dysarthria Isolation Forest
+    dys_path = reports_dir / "dysarthria_if_roc.json"
+    if dys_path.exists():
+        roc = json.loads(dys_path.read_text())
+        fpr = np.array(roc["fpr"])
+        tpr = np.array(roc["tpr"])
+        roc_auc = auc(fpr, tpr)
+        fig, ax = plt.subplots(figsize=(6, 5))
+        ax.plot(fpr, tpr, color="#7F77DD", linewidth=2, label=f"Dysarthria IF (AUC = {roc_auc:.3f})")
+        ax.plot([0, 1], [0, 1], color="gray", linewidth=1, linestyle=":", label="Random classifier")
+        ax.set_xlabel("False positive rate")
+        ax.set_ylabel("True positive rate")
+        ax.set_title("ROC curve — dysarthria Isolation Forest", fontweight="bold", fontsize=12)
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+        plt.tight_layout()
+        plt.savefig(reports_dir / "figure_dysarthria_roc.png", dpi=200, bbox_inches="tight")
+        plt.close()
+        print("Saved: figure_dysarthria_roc.png")
+
+    # ROC curve — Parkinson's Isolation Forest
+    pk_path = reports_dir / "parkinsons_if_roc.json"
+    if pk_path.exists():
+        roc = json.loads(pk_path.read_text())
+        fpr = np.array(roc["fpr"])
+        tpr = np.array(roc["tpr"])
+        roc_auc = auc(fpr, tpr)
+        fig, ax = plt.subplots(figsize=(6, 5))
+        ax.plot(fpr, tpr, color="#E07B39", linewidth=2, label=f"Parkinson's IF (AUC = {roc_auc:.3f})")
+        ax.plot([0, 1], [0, 1], color="gray", linewidth=1, linestyle=":", label="Random classifier")
+        ax.set_xlabel("False positive rate")
+        ax.set_ylabel("True positive rate")
+        ax.set_title("ROC curve — Parkinson's Isolation Forest", fontweight="bold", fontsize=12)
+        ax.legend()
+        ax.grid(True, alpha=0.3)
+        plt.tight_layout()
+        plt.savefig(reports_dir / "figure_parkinsons_roc.png", dpi=200, bbox_inches="tight")
+        plt.close()
+        print("Saved: figure_parkinsons_roc.png")
+
+    print(f"\nAll plots saved to: {reports_dir}")
+
+
 if __name__ == "__main__":
+    settings = get_settings()
+    reports_dir = _ensure_reports_dir(settings.project_root)
+
     evaluation_results = evaluate()
     for result in evaluation_results:
         print(f"{result.name} metrics:", result.metrics)
         print(f"{result.name} confusion:", result.confusion)
+
+    plot_results(reports_dir)

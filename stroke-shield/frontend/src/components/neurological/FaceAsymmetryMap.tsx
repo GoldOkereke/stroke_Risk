@@ -1,51 +1,205 @@
+import { useEffect, useRef } from "react";
 import "./FaceAsymmetryMap.css";
 
-type Landmark = {
-  x: number;
-  y: number;
+type Landmark = { x: number; y: number };
+
+type Scores = {
+  mouth_droop?: number;
+  eye_droop?: number;
+  brow_asymmetry?: number;
+  nasolabial_fold?: number;
+  smile_symmetry?: number;
+  overall_asymmetry?: number;
+  [key: string]: number | undefined;
 };
 
 type FaceAsymmetryMapProps = {
+  scores?: Scores;
   landmarks?: Landmark[];
+  imageUrl?: string;
+  // legacy props
   mouthDroop?: number;
   leftScore?: number;
   rightScore?: number;
 };
 
-const toColor = (value: number) => {
-  if (value >= 0.7) return "var(--alert-critical)";
-  if (value >= 0.4) return "var(--alert-advisory)";
-  return "var(--alert-normal)";
-};
+// MediaPipe Face Mesh indices
+const KEY = {
+  MOUTH_LEFT:  61,
+  MOUTH_RIGHT: 291,
+  EYE_L:       33,
+  EYE_R:       263,
+  BROW_LEFT:   105,
+  BROW_RIGHT:  334,
+  NOSE_TIP:    1,
+  CHEEK_LEFT:  116,
+  CHEEK_RIGHT: 345,
+} as const;
+
+// Thresholds calibrated for actual sample data (0.01–0.07 range)
+function scoreColor(score: number): string {
+  if (score >= 0.05) return "#ff3b5c";    // elevated
+  if (score >= 0.025) return "#f5a623";   // advisory
+  return "#00c896";                        // normal
+}
+
+function drawPair(
+  ctx: CanvasRenderingContext2D,
+  a: Landmark, b: Landmark,
+  score: number,
+  W: number, H: number,
+) {
+  const ax = a.x * W, ay = a.y * H;
+  const bx = b.x * W, by = b.y * H;
+  const color = scoreColor(score);
+  const r = 5.5;
+
+  // Connecting line
+  ctx.beginPath();
+  ctx.moveTo(ax, ay);
+  ctx.lineTo(bx, by);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.globalAlpha = 0.65;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Dots
+  for (const [px, py] of [[ax, ay], [bx, by]] as [number, number][]) {
+    // White halo
+    ctx.beginPath();
+    ctx.arc(px, py, r + 2.5, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // Filled dot
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.92;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
 
 export default function FaceAsymmetryMap({
-  landmarks = [],
-  mouthDroop = 0,
-  leftScore = 0.2,
-  rightScore = 0.2,
+  scores = {},
+  landmarks,
+  imageUrl,
+  mouthDroop,
+  leftScore = 0,
 }: FaceAsymmetryMapProps) {
-  const mouthCurve = `M 70 130 Q 100 ${130 + mouthDroop * 20} 130 130`;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const s: Scores = {
+    mouth_droop:     scores.mouth_droop     ?? mouthDroop ?? 0,
+    eye_droop:       scores.eye_droop       ?? leftScore  ?? 0,
+    brow_asymmetry:  scores.brow_asymmetry  ?? 0,
+    nasolabial_fold: scores.nasolabial_fold ?? 0,
+    overall_asymmetry: scores.overall_asymmetry ?? 0,
+    ...scores,
+  };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const drawOverlay = () => {
+      if (!landmarks || landmarks.length < 100) return;
+
+      // Background mesh — tiny dots for all landmarks
+      for (const lm of landmarks) {
+        ctx.beginPath();
+        ctx.arc(lm.x * W, lm.y * H, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        ctx.fill();
+      }
+
+      // Midline
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(W / 2, H * 0.04);
+      ctx.lineTo(W / 2, H * 0.96);
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // Highlighted anomaly pairs — no labels on canvas
+      if (landmarks[KEY.MOUTH_LEFT] && landmarks[KEY.MOUTH_RIGHT])
+        drawPair(ctx, landmarks[KEY.MOUTH_LEFT], landmarks[KEY.MOUTH_RIGHT], s.mouth_droop!, W, H);
+
+      if (landmarks[KEY.EYE_L] && landmarks[KEY.EYE_R])
+        drawPair(ctx, landmarks[KEY.EYE_L], landmarks[KEY.EYE_R], s.eye_droop!, W, H);
+
+      if (landmarks[KEY.BROW_LEFT] && landmarks[KEY.BROW_RIGHT])
+        drawPair(ctx, landmarks[KEY.BROW_LEFT], landmarks[KEY.BROW_RIGHT], s.brow_asymmetry!, W, H);
+
+      if (landmarks[KEY.CHEEK_LEFT] && landmarks[KEY.CHEEK_RIGHT])
+        drawPair(ctx, landmarks[KEY.CHEEK_LEFT], landmarks[KEY.CHEEK_RIGHT], s.nasolabial_fold!, W, H);
+
+      // Nose tip
+      if (landmarks[KEY.NOSE_TIP]) {
+        const n = landmarks[KEY.NOSE_TIP];
+        ctx.beginPath();
+        ctx.arc(n.x * W, n.y * H, 3, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
+        ctx.fill();
+      }
+    };
+
+    const drawFallback = () => {
+      ctx.fillStyle = "#12122a";
+      ctx.fillRect(0, 0, W, H);
+      ctx.beginPath();
+      ctx.ellipse(W / 2, H * 0.5, W * 0.33, H * 0.42, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      drawOverlay();
+    };
+
+    if (imageUrl) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        const scale = Math.min(W / img.width, H / img.height);
+        const dx = (W - img.width * scale) / 2;
+        const dy = (H - img.height * scale) / 2;
+        ctx.drawImage(img, dx, dy, img.width * scale, img.height * scale);
+        ctx.fillStyle = "rgba(0,0,0,0.20)";
+        ctx.fillRect(0, 0, W, H);
+        drawOverlay();
+      };
+      img.onerror = drawFallback;
+      img.src = imageUrl;
+    } else {
+      drawFallback();
+    }
+  });
+
+  const overall = s.overall_asymmetry ?? 0;
 
   return (
     <div className="face-map">
-      <svg viewBox="0 0 200 200" className="face-map-svg" role="img">
-        <circle cx="100" cy="100" r="80" className="face-outline" />
-        <line x1="100" y1="30" x2="100" y2="170" className="face-midline" />
-        <line x1="50" y1="60" x2="150" y2="60" className="face-midline" />
-
-        <circle cx="60" cy="90" r="12" fill={toColor(leftScore)} opacity="0.25" />
-        <circle cx="140" cy="90" r="12" fill={toColor(rightScore)} opacity="0.25" />
-
-        <path d={mouthCurve} className="face-mouth" />
-
-        {landmarks.map((point, index) => (
-          <circle key={index} cx={point.x} cy={point.y} r="2" className="face-landmark" />
-        ))}
-      </svg>
+      <canvas ref={canvasRef} width={480} height={400} className="face-map-canvas" />
       <div className="face-map-legend">
-        <span>Left: {Math.round(leftScore * 100)}%</span>
-        <span>Right: {Math.round(rightScore * 100)}%</span>
+        <span className="fml-dot" style={{ background: "#00c896" }} /><span>Normal</span>
+        <span className="fml-dot" style={{ background: "#f5a623" }} /><span>Advisory</span>
+        <span className="fml-dot" style={{ background: "#ff3b5c" }} /><span>Elevated</span>
       </div>
+      {overall > 0 && (
+        <div className="face-map-overall" style={{ color: scoreColor(overall) }}>
+          Overall asymmetry: <strong>{(overall * 100).toFixed(1)}%</strong>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,159 @@
+/* DemoPage.css — page-specific only; shared primitives live in globals.css */
+
+.demo-page { display: flex; flex-direction: column; gap: 24px; }
+
+.demo-header-controls { display: flex; gap: 10px; align-items: center; }
+
+/* Stage progress stepper */
+.stage-progress-wrap {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.step-line {
+  position: absolute;
+  top: 32px;
+  left: 60px;
+  right: 60px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  z-index: 0;
+}
+.step-line-fill {
+  height: 100%;
+  background: var(--alert-normal);
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+.stage-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+  padding: 0;
+  font-family: var(--font-sans);
+}
+.step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.stage-step.active .step-dot { background: var(--ink); border-color: var(--ink); color: #fff; }
+.stage-step.done   .step-dot { background: var(--alert-normal); border-color: var(--alert-normal); color: #fff; }
+
+.step-label {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  max-width: 80px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-step.active .step-label { color: var(--ink); font-weight: 600; }
+
+/* Main grid */
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 1000px) { .demo-grid { grid-template-columns: 1fr; } }
+
+.demo-main-col, .demo-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Narrative card */
+.narrative-card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background 0.4s, border-color 0.4s;
+}
+.narrative-tier {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tier-icon       { font-size: 14px; }
+.narrative-text  { font-size: 15px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.5; }
+.narrative-detail { font-size: 12px; color: var(--muted); margin: 0; font-family: var(--font-mono); line-height: 1.6; }
+.narrative-recommendation {
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-left: 3px solid;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(255,255,255,0.5);
+}
+
+/* Controls */
+.demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.demo-stage-label { font-size: 13px; font-weight: 600; color: var(--ink); text-align: center; flex: 1; }
+
+/* Risk display */
+.risk-display-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transition: background 0.4s, border-color 0.4s;
+}
+.risk-display-label  { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.risk-display-number { font-family: var(--font-display); font-size: 64px; font-weight: 700; line-height: 1; }
+.risk-display-tier   { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* Streams */
+.demo-streams { display: flex; flex-direction: column; gap: 8px; }
+
+/* Legend */
+.demo-legend { gap: 8px !important; }
+.legend-row  { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.legend-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* Playing state for primary-btn */
+.primary-btn.playing { background: var(--alert-advisory); color: var(--ink); }

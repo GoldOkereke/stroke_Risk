@@ -1,0 +1,252 @@
+[
+  {
+    "index": 7677,
+    "score": 0.1429260731233235,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-tight eyes closure\\key frames\\41-tight eyes closure_86_detect.pts"
+  },
+  {
+    "index": 7680,
+    "score": 0.14097140265071606,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_112_detect.pts"
+  },
+  {
+    "index": 7674,
+    "score": 0.14055263408286434,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-tight eyes closure\\key frames\\41-tight eyes closure_70.pts"
+  },
+  {
+    "index": 7767,
+    "score": 0.14043309695092088,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-frown\\key frames\\41-frown_103.pts"
+  },
+  {
+    "index": 7750,
+    "score": 0.13885996279004076,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left eyebrow\\key frames\\41-left eyebrow_1.pts"
+  },
+  {
+    "index": 7675,
+    "score": 0.13865637837252276,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-tight eyes closure\\key frames\\41-tight eyes closure_70_detect.pts"
+  },
+  {
+    "index": 7753,
+    "score": 0.1381313442256641,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left eyebrow\\key frames\\41-left eyebrow_1_detect.pts"
+  },
+  {
+    "index": 7685,
+    "score": 0.13790101914488861,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_90_detect.pts"
+  },
+  {
+    "index": 7732,
+    "score": 0.13654592149610167,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left wink\\key frames\\41-left wink_77.pts"
+  },
+  {
+    "index": 7676,
+    "score": 0.13637388855547172,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-tight eyes closure\\key frames\\41-tight eyes closure_86.pts"
+  },
+  {
+    "index": 7683,
+    "score": 0.13630013159008203,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_70_detect.pts"
+  },
+  {
+    "index": 7684,
+    "score": 0.1361945793769641,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_90.pts"
+  },
+  {
+    "index": 7727,
+    "score": 0.13528236535954585,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left wink\\key frames\\41-left wink_107.pts"
+  },
+  {
+    "index": 7754,
+    "score": 0.13521302285184023,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left eyebrow\\key frames\\41-left eyebrow_60.pts"
+  },
+  {
+    "index": 7717,
+    "score": 0.1339851305605405,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right eyebrow\\key frames\\41-right eyebrow_1_detect.pts"
+  },
+  {
+    "index": 7710,
+    "score": 0.13350177056496126,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right eyebrow\\key frames\\41-right eyebrow_1.pts"
+  },
+  {
+    "index": 7679,
+    "score": 0.13167132743334498,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_112.pts"
+  },
+  {
+    "index": 7711,
+    "score": 0.13091018127245135,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right eyebrow\\key frames\\41-right eyebrow_129.pts"
+  },
+  {
+    "index": 7702,
+    "score": 0.1304085699680707,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_1.pts"
+  },
+  {
+    "index": 7682,
+    "score": 0.12981347480722694,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-snarl\\key frames\\41-snarl_70.pts"
+  },
+  {
+    "index": 7742,
+    "score": 0.12888891474114905,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left smile\\key frames\\41-left smile_1.pts"
+  },
+  {
+    "index": 7772,
+    "score": 0.1283812701217959,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-frown\\key frames\\41-frown_75.pts"
+  },
+  {
+    "index": 7709,
+    "score": 0.12804314746787315,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_92_detect.pts"
+  },
+  {
+    "index": 7672,
+    "score": 0.12786418772715336,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-tight eyes closure\\key frames\\41-tight eyes closure_40.pts"
+  },
+  {
+    "index": 7708,
+    "score": 0.12734281880576037,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_92.pts"
+  },
+  {
+    "index": 3078,
+    "score": 0.1254158747875871,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\77\\77-brow raise\\key frames\\77-brow raise_163.pts"
+  },
+  {
+    "index": 7704,
+    "score": 0.12361722763251004,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_46.pts"
+  },
+  {
+    "index": 7760,
+    "score": 0.12332254294977474,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-gentle eyes closure\\key frames\\41-gentle eyes closure_1.pts"
+  },
+  {
+    "index": 3077,
+    "score": 0.12271961095894313,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\77\\77-brow raise\\key frames\\77-brow raise_150_detect.pts"
+  },
+  {
+    "index": 7779,
+    "score": 0.12220732465707773,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-close smile\\key frames\\41-close smile_45_detect.pts"
+  },
+  {
+    "index": 7698,
+    "score": 0.12216768010357537,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right snarl\\key frames\\41-right snarl_135_detect.pts"
+  },
+  {
+    "index": 7722,
+    "score": 0.12207831698536498,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-open smile\\key frames\\41-open smile_72.pts"
+  },
+  {
+    "index": 7782,
+    "score": 0.1220295732867277,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-brow raise\\key frames\\41-brow raise_1.pts"
+  },
+  {
+    "index": 7726,
+    "score": 0.12181810616271327,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left wink\\key frames\\41-left wink_1.pts"
+  },
+  {
+    "index": 7730,
+    "score": 0.12156806893566718,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left wink\\key frames\\41-left wink_67.pts"
+  },
+  {
+    "index": 7761,
+    "score": 0.12149458029845184,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-gentle eyes closure\\key frames\\41-gentle eyes closure_10.pts"
+  },
+  {
+    "index": 7707,
+    "score": 0.12089037496785326,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_60_detect.pts"
+  },
+  {
+    "index": 7694,
+    "score": 0.12040753436729112,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right snarl\\key frames\\41-right snarl_1.pts"
+  },
+  {
+    "index": 7774,
+    "score": 0.11973688175731456,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-close smile\\key frames\\41-close smile_25.pts"
+  },
+  {
+    "index": 7692,
+    "score": 0.11968732056497311,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right wink\\key frames\\41-right wink_70.pts"
+  },
+  {
+    "index": 7783,
+    "score": 0.11966091742763263,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-brow raise\\key frames\\41-brow raise_1_detect.pts"
+  },
+  {
+    "index": 7773,
+    "score": 0.11949970034854462,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-frown\\key frames\\41-frown_75_detect.pts"
+  },
+  {
+    "index": 7751,
+    "score": 0.1190020425626166,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-left eyebrow\\key frames\\41-left eyebrow_120.pts"
+  },
+  {
+    "index": 7781,
+    "score": 0.11873383380468394,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-close smile\\key frames\\41-close smile_47_detect.pts"
+  },
+  {
+    "index": 3076,
+    "score": 0.11841470358612549,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\77\\77-brow raise\\key frames\\77-brow raise_150.pts"
+  },
+  {
+    "index": 7778,
+    "score": 0.11791704796963132,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-close smile\\key frames\\41-close smile_45.pts"
+  },
+  {
+    "index": 3079,
+    "score": 0.11771094273320037,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\77\\77-brow raise\\key frames\\77-brow raise_163_detect.pts"
+  },
+  {
+    "index": 7715,
+    "score": 0.11767444361359969,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right eyebrow\\key frames\\41-right eyebrow_179.pts"
+  },
+  {
+    "index": 7703,
+    "score": 0.11732092333589328,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right smile\\key frames\\41-right smile_1_detect.pts"
+  },
+  {
+    "index": 7699,
+    "score": 0.11696239334565572,
+    "source": "C:\\Users\\dell\\Desktop\\fyp\\real_fyp\\datasets\\facial\\facial_palsy_db\\AFLFP\\41\\41-right snarl\\key frames\\41-right snarl_1_detect.pts"
+  }
+]

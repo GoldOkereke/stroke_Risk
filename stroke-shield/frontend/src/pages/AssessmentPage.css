@@ -1,0 +1,293 @@
+.assessment-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.assessment-fusion-badge {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: var(--font-display);
+  padding: 8px 18px;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* ── 3-column grid ─────────────────────────────────────────────────────────── */
+
+.assessment-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .assessment-columns {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .assessment-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── individual column ─────────────────────────────────────────────────────── */
+
+.a-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  min-height: 0;
+}
+
+/* ── column header ─────────────────────────────────────────────────────────── */
+
+.a-col-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.a-col-icon {
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.a-col-hd > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.a-col-hd strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.a-col-hd span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── result badge in column header ─────────────────────────────────────────── */
+
+.a-result-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.a-tests-chip {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--alert-normal);
+  border: 1.5px solid var(--alert-normal);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+/* ── cardiac scenarios ─────────────────────────────────────────────────────── */
+
+.a-scenarios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.a-scenario-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--sc, var(--border));
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sc, var(--ink));
+  transition: background 0.15s, transform 0.1s;
+  text-align: left;
+}
+
+.a-scenario-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--sc, var(--border)) 10%, transparent);
+  transform: translateX(2px);
+}
+
+.a-scenario-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── mit-bih row ───────────────────────────────────────────────────────────── */
+
+.a-mitbih {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.a-mitbih .styled-select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── sample row (neuro) ────────────────────────────────────────────────────── */
+
+.a-sample-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.a-sample-row .styled-select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.a-sample-row .primary-btn {
+  white-space: nowrap;
+  padding: 8px 14px;
+  font-size: 12px;
+}
+
+/* ── results blocks ────────────────────────────────────────────────────────── */
+
+.a-results-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.a-results-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.a-score-bars,
+.a-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.a-bar-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.a-bar-row > span:first-child {
+  width: 90px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: capitalize;
+}
+
+.a-bar-row > span:last-child {
+  width: 36px;
+  flex-shrink: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.a-bar-row .feature-bar-track {
+  flex: 1;
+}
+
+/* ── empty states ──────────────────────────────────────────────────────────── */
+
+.a-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.a-empty span {
+  font-size: 28px;
+  opacity: 0.3;
+}
+
+/* ── cognitive score summary ───────────────────────────────────────────────── */
+
+.a-test-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.a-combined-score {
+  font-size: 42px;
+  font-weight: 900;
+  font-family: var(--font-display);
+  line-height: 1;
+}
+
+.a-combined-score span {
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.a-summary-items {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.a-summary-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.03);
+}
+
+.a-summary-item.done  { color: var(--alert-normal); }
+.a-summary-item.error { color: var(--alert-critical); }
+
+.a-summary-item strong {
+  flex: 1;
+  color: var(--ink);
+  font-size: 12px;
+}

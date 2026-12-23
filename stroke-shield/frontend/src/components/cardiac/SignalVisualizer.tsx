@@ -40,6 +40,18 @@ export default function SignalVisualizer({ raw, filtered }: SignalVisualizerProp
   const start = Math.min(Math.max(0, pan), Math.max(0, data.length - windowSize));
   const windowed = data.slice(start, start + windowSize);
 
+  if (!raw || raw.length === 0) {
+    return (
+      <div className="signal-visualizer">
+        <div className="signal-empty">
+          <span className="signal-empty-icon">╌</span>
+          <p>No signal yet</p>
+          <span>Run a simulation or load a record to see the waveform.</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="signal-visualizer">
       <div className="signal-controls">

@@ -153,11 +153,22 @@ class IngestionService:
         fs = 250.0 if signal_type.upper() == "ECG" else 125.0
         t = np.arange(0, duration_seconds, 1 / fs)
 
-        if scenario.lower() == "afib":
-            phase_jitter = np.cumsum(np.random.normal(0.0, 0.05, size=t.size))
-            base = 1.2
-            signal = np.sin(2 * np.pi * base * t + phase_jitter)
+        sc = scenario.lower()
+        if sc in ("afib", "afib_only"):
+            # Irregular RR intervals characteristic of atrial fibrillation
+            phase_jitter = np.cumsum(np.random.normal(0.0, 0.08, size=t.size))
+            signal = np.sin(2 * np.pi * 1.2 * t + phase_jitter)
+            # Add occasional amplitude spikes to mimic AF waveform
+            signal *= np.random.uniform(0.7, 1.3, size=t.size)
+        elif sc == "pre_tia":
+            # Pre-TIA: mix of AFib + elevated sympathetic tone (faster HR, higher noise)
+            phase_jitter = np.cumsum(np.random.normal(0.0, 0.06, size=t.size))
+            signal = np.sin(2 * np.pi * 1.5 * t + phase_jitter)  # ~90 bpm
+            # Intermittent bursts of irregularity
+            burst_mask = (np.random.rand(t.size) < 0.08).astype(float)
+            signal += burst_mask * np.random.normal(0.0, 0.6, size=t.size)
         else:
+            # normal — clean sinus rhythm at ~72 bpm
             signal = np.sin(2 * np.pi * 1.2 * t)
 
         noise = np.random.normal(0.0, 0.05, size=t.size)

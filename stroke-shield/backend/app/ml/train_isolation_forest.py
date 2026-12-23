@@ -57,27 +57,55 @@ def _parse_pts_file(path: Path) -> np.ndarray:
 
 
 def _extract_facial_features(points: np.ndarray) -> np.ndarray:
-    """Cheap geometric summary features from AFLFP `.pts` landmark files."""
-    if points.size == 0:
-        return np.zeros(8, dtype=float)
-    xs = points[:, 0]
-    ys = points[:, 1]
-    mean_x = float(np.mean(xs))
-    mean_y = float(np.mean(ys))
-    std_x = float(np.std(xs))
-    std_y = float(np.std(ys))
-    width = float(np.max(xs) - np.min(xs))
-    height = float(np.max(ys) - np.min(ys))
-    aspect = float(width / (height + 1e-6))
-    median_x = float(np.median(xs))
-    left = xs[xs <= median_x]
-    right = xs[xs > median_x]
-    symmetry = (
-        float(abs(left.mean() - (2 * median_x - right.mean())))
-        if left.size and right.size
-        else 0.0
+    """Extract the same 5 asymmetry features as face_analyzer.py from 68-point iBUG landmarks.
+
+    iBUG 68-point indices (0-based):
+      Jaw: 0-16 (chin=8), Right eyebrow: 17-21, Left eyebrow: 22-26,
+      Nose: 27-35 (bridge top=27, tip=30), Right eye: 36-41, Left eye: 42-47,
+      Outer mouth: 48-59 (left corner=48, right corner=54, upper center=51),
+      Inner mouth: 60-67 (upper center=62)
+
+    Returns 5 features: mouth_droop, eye_droop, brow_asymmetry, nasolabial_fold, smile_symmetry
+    (same order and normalization as face_analyzer.py)
+    """
+    if points.shape[0] < 68:
+        return np.zeros(5, dtype=float)
+
+    # Face height reference: chin (idx 8) to nose bridge top (idx 27)
+    # (Forehead isn't in 68-pt, so nose bridge is the best available proxy)
+    face_height = float(abs(points[8, 1] - points[27, 1]))
+    if face_height < 1e-6:
+        face_height = float(np.max(points[:, 1]) - np.min(points[:, 1]))
+    if face_height < 1e-6:
+        return np.zeros(5, dtype=float)
+
+    # 1) mouth_droop: y difference between mouth corners
+    mouth_droop = float(abs(points[48, 1] - points[54, 1]) / face_height)
+
+    # 2) eye_droop: y difference between outer eye corners
+    eye_droop = float(abs(points[36, 1] - points[45, 1]) / face_height)
+
+    # 3) brow_asymmetry: y difference between eyebrow midpoints
+    brow_left_y  = float(np.mean(points[22:27, 1]))
+    brow_right_y = float(np.mean(points[17:22, 1]))
+    brow_asymmetry = float(abs(brow_left_y - brow_right_y) / face_height)
+
+    # 4) nasolabial_fold proxy: |nose-to-mouth_left| vs |nose-to-mouth_right|
+    nose = points[30]
+    nose_to_left  = float(np.linalg.norm(nose - points[48]) / face_height)
+    nose_to_right = float(np.linalg.norm(nose - points[54]) / face_height)
+    nasolabial_fold = float(abs(nose_to_left - nose_to_right))
+
+    # 5) smile_symmetry: vertical displacement of each mouth corner from upper lip center
+    upper_lip_y = float(points[51, 1])  # center of upper lip outer edge
+    smile_l = float((points[48, 1] - upper_lip_y) / face_height)
+    smile_r = float((points[54, 1] - upper_lip_y) / face_height)
+    smile_symmetry = float(abs(smile_l - smile_r))
+
+    return np.clip(
+        np.array([mouth_droop, eye_droop, brow_asymmetry, nasolabial_fold, smile_symmetry], dtype=float),
+        0.0, 1.0,
     )
-    return np.array([mean_x, mean_y, std_x, std_y, width, height, aspect, symmetry], dtype=float)
 
 
 def _collect_facial_dataset() -> np.ndarray:
